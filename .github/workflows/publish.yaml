@@ -72,6 +72,12 @@ jobs:
         uses: cplieger/ci/actions/git-cliff-version@a0290667df6169a167265034f2bd259332f5c7a3 # v3
         with:
           repo-type: none
+      # The version each commit shape publishes under cliff.toml; it needs the
+      # git-cliff the step above installed, which the CI scripts job lacks.
+      - name: Version levels
+        env:
+          COMPUTE: ${{ steps.version.outputs.script }}
+        run: bash tests/release/levels_test.sh "$COMPUTE"
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}

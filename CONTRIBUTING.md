@@ -18,6 +18,8 @@ Rebuild with `uv run scripts/build.py` after each change to `glyphs/` or `script
 
 A push publishes a new font release only when the built `WebTerminalGlyphs.woff2`, `cell.json`, `LICENSE` or `NOTICE` differ from the latest release's files. A change to `tests/`, `.github/` or a lock file publishes nothing unless it changes one of those four files, whatever its type.
 
-When the files differ, the commit types since the last release set the version, read by cplieger/ci's `git-cliff-version` action under this repository's `cliff.toml`. A commit that changes only Markdown, `.editorconfig`, `.gitattributes`, `.gitignore` or `renovate.json` counts toward no version. A `!` after any type, or a `BREAKING CHANGE:` footer, is a major release. A `feat` is a minor release. Anything else is a patch.
+When the files differ, the commit types since the last release set the version, read by cplieger/ci's `git-cliff-version` action under this repository's `cliff.toml`. A commit that changes only Markdown, `.editorconfig`, `.gitattributes`, `.gitignore` or `renovate.json` counts toward no version. A `!` after any type, or a `BREAKING CHANGE:` or `BREAKING-CHANGE:` footer, is a major release. A `feat` is a minor release. Types are read in any case, so `Feat:` is a minor release too. Anything else is a patch.
+
+Pull request CI runs `tests/shell/`, which checks how `scripts/release.sh` turns the action's outputs into a version. `tests/release/levels_test.sh` checks the version each commit shape publishes under `cliff.toml`. It needs git-cliff, so it runs in the Publish workflow before the release step; run it locally with `bash tests/release/levels_test.sh <path to the action's compute.sh>` after changing `cliff.toml`.
 
 The release notes here list commit subjects as written, whatever their type, and never print a `BREAKING CHANGE:` footer. A breaking change states what a consumer must change in its subject.

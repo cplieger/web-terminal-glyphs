@@ -43,8 +43,8 @@ range="${last:+${last}..HEAD}"
 range="${range:-HEAD}"
 subjects="$(git log --format='%s' "$range" -- . ':!*.md' ':!.editorconfig' ':!.gitattributes' ':!.gitignore' ':!renovate.json')"
 
-# Changed bytes always ship, so BASE (the patch above LATEST, or the first
-# version) is the floor and the change level only raises it.
+# Changed bytes ship at BASE at least (the patch above LATEST, LATEST itself at a
+# tagged commit, or the first version); the change level only raises it.
 next="$BASE"
 if [ -n "$last" ]; then
   IFS=. read -r major minor _ <<<"${last#v}"
