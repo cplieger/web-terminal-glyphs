@@ -18,6 +18,6 @@ Rebuild with `uv run scripts/build.py` after each change to `glyphs/` or `script
 
 A push publishes a new font release only when the built `WebTerminalGlyphs.woff2`, `cell.json`, `LICENSE` or `NOTICE` differ from the latest release's files. A change to `tests/`, `.github/` or a lock file publishes nothing unless it changes one of those four files, whatever its type.
 
-When the files differ, the commit types since the last release set the version. A `!` after any type, or a `BREAKING CHANGE:` footer on any commit, is a major release. A `feat` is a minor release. Anything else is a patch.
+When the files differ, the commit types since the last release set the version, read by cplieger/ci's `git-cliff-version` action under this repository's `cliff.toml`. A commit that changes only Markdown, `.editorconfig`, `.gitattributes`, `.gitignore` or `renovate.json` counts toward no version. A `!` after any type, or a `BREAKING CHANGE:` footer, is a major release. A `feat` is a minor release. Anything else is a patch.
 
 The release notes here list commit subjects as written, whatever their type, and never print a `BREAKING CHANGE:` footer. A breaking change states what a consumer must change in its subject.

@@ -1,0 +1,16 @@
+# Read by cplieger/ci's git-cliff-version action in publish.yaml, which takes
+# only the change level from it; scripts/release.sh turns that into the version
+# and writes the notes.
+[bump]
+initial_tag = "v1.0.0"
+
+[git]
+conventional_commits = true
+filter_unconventional = false
+# A commit that changes only these files raises no version. The notes in
+# scripts/release.sh and the paths-ignore in publish.yaml leave out the same
+# files.
+exclude_paths = ["**/*.md", ".editorconfig", ".gitattributes", ".gitignore", "renovate.json"]
+# Every commit type counts. An empty list would fall back to git-cliff's
+# built-in parsers, which skip some chore scopes.
+commit_parsers = [{ message = ".*", group = "Changed" }]
