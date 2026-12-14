@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Cut a semver release when the built assets differ from the latest release's,
 # attaching dist/* at creation. Runs after build and both test tiers in
-# publish.yaml; DRY_RUN=1 prints the decision and creates nothing.
+# publish.yaml, which passes cplieger/ci's git-cliff-version outputs as LATEST,
+# BASE and CHANGE_LEVEL; DRY_RUN=1 prints the decision and creates nothing.
 set -euo pipefail
+
+: "${BASE:?}" "${CHANGE_LEVEL:?}"
 
 REPO="${GITHUB_REPOSITORY:-cplieger/web-terminal-glyphs}"
 DIST="${DIST:-dist}"
@@ -15,7 +18,7 @@ for f in "${ASSETS[@]}"; do
   }
 done
 
-last="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+last="${LATEST:-}"
 changed=""
 
 # The release is the four assets, so identical bytes publish nothing whatever
@@ -39,29 +42,20 @@ fi
 range="${last:+${last}..HEAD}"
 range="${range:-HEAD}"
 subjects="$(git log --format='%s' "$range" -- . ':!*.md' ':!.editorconfig' ':!.gitattributes' ':!.gitignore' ':!renovate.json')"
-bodies="$(git log --format='%b' "$range")"
 
-# Changed bytes always ship, so patch is the floor and commits only raise it.
-bump="patch"
-if grep -qE '^[a-z]+(\([^)]*\))?!:' <<<"$subjects" || grep -q '^BREAKING CHANGE:' <<<"$bodies"; then
-  bump="major"
-elif grep -qE '^feat(\([^)]*\))?:' <<<"$subjects"; then
-  bump="minor"
-fi
-
-if [ -z "$last" ]; then
-  next="v1.0.0"
-else
-  IFS=. read -r major minor patch <<<"${last#v}"
-  case "$bump" in
+# Changed bytes ship at BASE at least (the patch above LATEST, LATEST itself at a
+# tagged commit, or the first version); the change level only raises it.
+next="$BASE"
+if [ -n "$last" ]; then
+  IFS=. read -r major minor _ <<<"${last#v}"
+  case "$CHANGE_LEVEL" in
     major) next="v$((major + 1)).0.0" ;;
     minor) next="v${major}.$((minor + 1)).0" ;;
-    patch) next="v${major}.${minor}.$((patch + 1))" ;;
   esac
 fi
 
 notes="$(printf '## %s\n\n%s\n' "$next" "$(sed 's/^/- /' <<<"${subjects:-rebuilt assets:${changed}}")")"
-echo "release: ${last:-<none>} -> $next ($bump)"
+echo "release: ${last:-<none>} -> $next (change level ${CHANGE_LEVEL})"
 
 if [ "${DRY_RUN:-0}" = "1" ]; then
   printf '%s\n' "$notes"

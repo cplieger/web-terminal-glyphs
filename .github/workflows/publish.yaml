@@ -4,10 +4,11 @@
 # runs for it; the release is owned here, the way tool-catalog's is.
 #
 # A release is cut only when the built assets differ from the latest release's
-# (scripts/release.sh). Its version comes from conventional-commit subjects
-# since the last tag: any `!` or BREAKING CHANGE footer is a major, `feat` a
-# minor, anything else a patch. Consumers pin a tag and fetch its assets, so a
-# broken release is followed by a fixed one, never rewritten or deleted.
+# (scripts/release.sh). Its version is the change level cplieger/ci's
+# git-cliff-version reads from the commits since the last tag under cliff.toml:
+# any `!` or BREAKING CHANGE footer is a major, `feat` a minor, anything else a
+# patch. Consumers pin a tag and fetch its assets, so a broken release is
+# followed by a fixed one, never rewritten or deleted.
 name: Publish
 
 on:
@@ -66,7 +67,21 @@ jobs:
         env:
           MONASPACE_DIR: ${{ runner.temp }}/monaspace
         run: uv run pytest tests/render -q --browser chromium --browser firefox --browser webkit
+      - name: Compute version
+        id: version
+        uses: cplieger/ci/actions/git-cliff-version@a0290667df6169a167265034f2bd259332f5c7a3 # v3
+        with:
+          repo-type: none
+      # The version each commit shape publishes under cliff.toml; it needs the
+      # git-cliff the step above installed, which the CI scripts job lacks.
+      - name: Version levels
+        env:
+          COMPUTE: ${{ steps.version.outputs.script }}
+        run: bash tests/release/levels_test.sh "$COMPUTE"
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ steps.version.outputs.latest }}
+          BASE: ${{ steps.version.outputs.base }}
+          CHANGE_LEVEL: ${{ steps.version.outputs.change_level }}
         run: bash scripts/release.sh

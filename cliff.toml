@@ -1,0 +1,17 @@
+# Read by cplieger/ci's git-cliff-version action in publish.yaml for the change
+# level and, before the first tag, the first version; scripts/release.sh turns
+# them into the version and writes the notes.
+[bump]
+initial_tag = "v1.0.0"
+
+[git]
+conventional_commits = true
+filter_unconventional = false
+# A commit that changes only these files raises no version. The notes in
+# scripts/release.sh and the paths-ignore in publish.yaml leave out the same
+# files, which tests/shell/release_test.sh checks.
+exclude_paths = ["**/*.md", ".editorconfig", ".gitattributes", ".gitignore", "renovate.json"]
+# Every commit type counts. Omitting commit_parsers uses git-cliff's built-in
+# parsers, which skip chore(deps) commits, even a breaking chore(deps)!:; the
+# catch-all keeps every commit.
+commit_parsers = [{ message = ".*", group = "Changed" }]
