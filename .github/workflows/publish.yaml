@@ -69,7 +69,7 @@ jobs:
         run: uv run pytest tests/render -q --browser chromium --browser firefox --browser webkit
       - name: Compute version
         id: version
-        uses: cplieger/ci/actions/git-cliff-version@3fa18821a245fd5aff66e51ca822c41c300239d2 # v3
+        uses: cplieger/ci/actions/git-cliff-version@f7cd0df3d7f1ef010f66084e3d184ee250c29e65 # v3
         with:
           repo-type: none
       # The version each commit shape publishes under cliff.toml; it needs the
