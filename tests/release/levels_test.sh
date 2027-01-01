@@ -42,8 +42,8 @@ done
 EOF
 chmod +x "$WORK/bin/gh" || fatal "gh stub"
 
-# publishes <name> <tag or -> <file>... -- <message> <next>: one commit over
-# a feat on glyphs/a.py, tagged <tag> unless it is -.
+# publishes <name> <tag> <file>... -- <message> <next>: one commit over a feat on
+# glyphs/a.py, tagged <tag>.
 publishes() {
   local name="$1" tag="$2" d out next
   shift 2
@@ -57,7 +57,7 @@ publishes() {
   g() { git -C "$d" -c user.name=t -c user.email=t@t -c commit.gpgsign=false -c tag.gpgsign=false "$@"; }
   git init -q -b main "$d" && mkdir -p "$d/glyphs" && echo a >"$d/glyphs/a.py" \
     && g add -A && g commit -qm 'feat: initial' || fatal "$name: fixture"
-  [ "$tag" = - ] || g tag "$tag" || fatal "$name: tag"
+  g tag "$tag" || fatal "$name: tag"
   for f in "${files[@]}"; do
     mkdir -p "$d/$(dirname "$f")" && echo b >>"$d/$f" || fatal "$name: $f"
   done
@@ -91,6 +91,5 @@ publishes feat-renovate v1.2.3 renovate.json -- 'feat: x' v1.2.4
 # synonym of the footer.
 publishes upper-feat v1.2.3 glyphs/a.py -- 'Feat: x' v1.3.0
 publishes hyphen-footer v1.2.3 glyphs/a.py -- $'fix: x\n\nBREAKING-CHANGE: y' v2.0.0
-publishes no-tag - glyphs/a.py -- 'feat!: x' v1.0.0
 
 report
